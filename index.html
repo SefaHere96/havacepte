@@ -260,7 +260,7 @@
         </a>
         <div class="search-container">
             <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" id="city-search" placeholder="İl veya ilçe ara (Örn: Kadıköy)..." autocomplete="off">
+            <input type="text" id="city-search" placeholder="81 il ara (Örn: Kayseri)..." autocomplete="off">
             <div id="suggestions-list"></div>
         </div>
     </header>
@@ -270,7 +270,7 @@
             <div class="city-header">
                 <div class="city-title">
                     <h1 id="selected-city">İstanbul</h1>
-                    <p id="sub-region">Canlı Open-Meteo Verisi</p>
+                    <p id="sub-region">Türkiye</p>
                 </div>
                 <div class="current-temp-box">
                     <div class="current-temp" id="city-temp">--°C</div>
@@ -326,6 +326,37 @@
             document.body.appendChild(sf);
         }
 
+        // 81 İl Tam Veritabanı
+        const cities = {
+            "Adana": {lat: 37.0, lon: 35.3213}, "Adıyaman": {lat: 37.7648, lon: 38.2786}, "Afyonkarahisar": {lat: 38.7507, lon: 30.5567},
+            "Ağrı": {lat: 39.7191, lon: 43.0503}, "Amasya": {lat: 40.6499, lon: 35.8353}, "Ankara": {lat: 39.9334, lon: 32.8597},
+            "Antalya": {lat: 36.8969, lon: 30.7133}, "Artvin": {lat: 41.1828, lon: 41.8183}, "Aydın": {lat: 37.8444, lon: 27.8458},
+            "Balıkesir": {lat: 39.6484, lon: 27.8826}, "Bilecik": {lat: 40.3428, lon: 29.9792}, "Bingöl": {lat: 38.8854, lon: 40.498},
+            "Bitlis": {lat: 38.4006, lon: 42.1095}, "Bolu": {lat: 40.735, lon: 31.6061}, "Burdur": {lat: 37.7229, lon: 30.2888},
+            "Bursa": {lat: 40.1828, lon: 29.0665}, "Çanakkale": {lat: 40.1553, lon: 26.4142}, "Çankırı": {lat: 40.6013, lon: 33.6134},
+            "Çorum": {lat: 40.5506, lon: 34.9556}, "Denizli": {lat: 37.7765, lon: 29.0864}, "Diyarbakır": {lat: 37.9144, lon: 40.2306},
+            "Edirne": {lat: 41.6771, lon: 26.5557}, "Elazığ": {lat: 38.681, lon: 39.2264}, "Erzincan": {lat: 39.75, lon: 39.5},
+            "Erzurum": {lat: 39.9, lon: 41.27}, "Eskişehir": {lat: 39.7767, lon: 30.5206}, "Gaziantep": {lat: 37.0662, lon: 37.3833},
+            "Giresun": {lat: 40.9128, lon: 38.3895}, "Gümüşhane": {lat: 40.4603, lon: 39.4814}, "Hakkari": {lat: 37.5833, lon: 43.7333},
+            "Hatay": {lat: 36.2, lon: 36.1667}, "Isparta": {lat: 37.7648, lon: 30.5566}, "Mersin": {lat: 36.8, lon: 34.6333},
+            "İstanbul": {lat: 41.0082, lon: 28.9784}, "İzmir": {lat: 38.4192, lon: 27.1287}, "Kars": {lat: 40.6, lon: 43.1},
+            "Kastamonu": {lat: 41.3887, lon: 33.7827}, "Kayseri": {lat: 38.7312, lon: 35.4787}, "Kırklareli": {lat: 41.7333, lon: 27.2167},
+            "Kırşehir": {lat: 39.1425, lon: 34.1709}, "Kocaeli": {lat: 40.7654, lon: 29.9408}, "Konya": {lat: 37.8667, lon: 32.4833},
+            "Kütahya": {lat: 39.4167, lon: 29.9833}, "Malatya": {lat: 38.3552, lon: 38.3095}, "Manisa": {lat: 38.6191, lon: 27.4289},
+            "Kahramanmaraş": {lat: 37.5858, lon: 36.9371}, "Mardin": {lat: 37.3211, lon: 40.7245}, "Muğla": {lat: 37.2153, lon: 28.3636},
+            "Muş": {lat: 38.7438, lon: 41.4906}, "Nevşehir": {lat: 38.6244, lon: 34.7239}, "Niğde": {lat: 37.9667, lon: 34.6833},
+            "Ordu": {lat: 40.9839, lon: 37.8764}, "Rize": {lat: 41.0201, lon: 40.5234}, "Sakarya": {lat: 40.7569, lon: 30.3783},
+            "Samsun": {lat: 41.2867, lon: 36.33}, "Siirt": {lat: 37.9333, lon: 41.95}, "Sinop": {lat: 42.0231, lon: 35.1531},
+            "Sivas": {lat: 39.75, lon: 37.0167}, "Tekirdağ": {lat: 40.9833, lon: 27.5167}, "Tokat": {lat: 40.3167, lon: 36.55},
+            "Trabzon": {lat: 41.0015, lon: 39.7178}, "Tunceli": {lat: 39.1079, lon: 39.5401}, "Şanlıurfa": {lat: 37.1591, lon: 38.7969},
+            "Uşak": {lat: 38.6823, lon: 29.4082}, "Van": {lat: 38.5, lon: 43.3833}, "Yozgat": {lat: 39.8181, lon: 34.8147},
+            "Zonguldak": {lat: 41.4564, lon: 31.7987}, "Aksaray": {lat: 38.3687, lon: 34.037}, "Bayburt": {lat: 40.2552, lon: 40.2249},
+            "Karaman": {lat: 37.1759, lon: 33.2287}, "Kırıkkale": {lat: 39.8468, lon: 33.5153}, "Batman": {lat: 37.8812, lon: 41.1351},
+            "Şırnak": {lat: 37.519, lon: 42.4573}, "Bartın": {lat: 41.6344, lon: 32.3375}, "Ardahan": {lat: 41.11, lon: 42.7022},
+            "Iğdır": {lat: 39.9167, lon: 44.0333}, "Yalova": {lat: 40.65, lon: 29.2667}, "Karabük": {lat: 41.2, lon: 32.62},
+            "Kilis": {lat: 36.7184, lon: 37.1212}, "Osmaniye": {lat: 37.0742, lon: 36.2478}, "Düzce": {lat: 40.8438, lon: 31.1565}
+        };
+
         function getWeatherDescription(code) {
             const map = {
                 0: {text: "Açık / Güneşli", icon: "fa-sun", color: "#fbbf24"},
@@ -358,11 +389,11 @@
             return map[code] || {text: "Parçalı Bulutlu", icon: "fa-cloud", color: "#94a3b8"};
         }
 
-        async function fetchWeather(lat, lon, name, admin1) {
-            document.getElementById('selected-city').innerText = name;
-            document.getElementById('sub-region').innerText = admin1 ? `${admin1} / Türkiye` : "Türkiye";
+        async function fetchWeather(cityName) {
+            const city = cities[cityName] || cities["İstanbul"];
+            document.getElementById('selected-city').innerText = cityName;
             try {
-                const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`);
+                const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`);
                 const data = await res.json();
                 const temp = Math.round(data.current.temperature_2m);
                 const info = getWeatherDescription(data.current.weather_code);
@@ -370,7 +401,7 @@
                 document.getElementById('city-temp').innerText = temp + "°C";
                 document.getElementById('city-condition').innerHTML = `<i class="fa-solid ${info.icon}" style="color:${info.color}"></i> ${info.text}`;
 
-                document.getElementById('text-ecmwf').innerText = `ECMWF: ${name} için anlık ${temp}°C, ${info.text.toLowerCase()} öngörüyor.`;
+                document.getElementById('text-ecmwf').innerText = `ECMWF: ${cityName} için anlık ${temp}°C, ${info.text.toLowerCase()} öngörüyor.`;
                 document.getElementById('text-gfs').innerText = `GFS Rüzgar: Bölgede rüzgar hızı ${data.current.wind_speed_10m} km/s.`;
                 document.getElementById('text-noaa').innerText = `NOAA: Sinoptik basınç ve nem değerleri mevsim normallerinde.`;
                 document.getElementById('text-icon').innerText = `ICON: Yüksek çözünürlüklü termal analiz ${temp}°C bandını doğruluyor.`;
@@ -406,42 +437,32 @@
 
         const input = document.getElementById('city-search');
         const list = document.getElementById('suggestions-list');
-        
-        let searchTimeout;
-        input.addEventListener('input', (e) => {
-            const q = e.target.value.trim();
-            clearTimeout(searchTimeout);
-            if (q.length < 2) { list.style.display = 'none'; return; }
 
-            searchTimeout = setTimeout(async () => {
-                try {
-                    const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=10&language=tr&country=TR`);
-                    const data = await res.json();
-                    list.innerHTML = '';
-                    if (data.results && data.results.length > 0) {
-                        list.style.display = 'block';
-                        data.results.forEach(loc => {
-                            const div = document.createElement('div');
-                            const subtitle = loc.admin1 ? `${loc.admin1} / Türkiye` : 'Türkiye';
-                            div.innerHTML = `<strong>${loc.name}</strong> <span style="font-size:0.8rem; color:#94a3b8;">(${subtitle})</span>`;
-                            div.onclick = () => {
-                                input.value = loc.name;
-                                list.style.display = 'none';
-                                fetchWeather(loc.latitude, loc.longitude, loc.name, loc.admin1);
-                            };
-                            list.appendChild(div);
-                        });
-                    } else {
+        input.addEventListener('input', (e) => {
+            const q = e.target.value.trim().toLocaleLowerCase('tr');
+            list.innerHTML = '';
+            if (!q) { list.style.display = 'none'; return; }
+
+            const matches = Object.keys(cities).filter(c => c.toLocaleLowerCase('tr').includes(q));
+            if (matches.length > 0) {
+                list.style.display = 'block';
+                matches.forEach(cityName => {
+                    const div = document.createElement('div');
+                    div.innerText = cityName;
+                    div.onclick = () => {
+                        input.value = cityName;
                         list.style.display = 'none';
-                    }
-                } catch (err) {
-                    list.style.display = 'none';
-                }
-            }, 300);
+                        fetchWeather(cityName);
+                    };
+                    list.appendChild(div);
+                });
+            } else {
+                list.style.display = 'none';
+            }
         });
 
-        // Sayfa ilk açıldığında İstanbul ile başla
-        fetchWeather(41.0082, 28.9784, "İstanbul", "İstanbul");
+        // Sayfa açıldığında İstanbul ile başla
+        fetchWeather("İstanbul");
     </script>
 </body>
 </html>
