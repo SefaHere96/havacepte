@@ -70,7 +70,7 @@
 
         .logo-area i { font-size: 1.5rem; color: #e1306c; }
 
-        .search-container { position: relative; width: 300px; }
+        .search-container { position: relative; width: 280px; }
 
         .search-container input {
             width: 100%;
@@ -101,7 +101,7 @@
             background: rgba(15, 23, 42, 0.98);
             border: 1px solid var(--glass-border);
             border-radius: 12px;
-            max-height: 240px;
+            max-height: 220px;
             overflow-y: auto;
             display: none;
             z-index: 100;
@@ -230,6 +230,7 @@
 
         footer span { color: var(--primary); font-weight: 600; }
 
+        /* Mobil Uyumluluk */
         @media (max-width: 640px) {
             header { flex-direction: column; padding: 14px 16px; }
             .search-container { width: 100%; }
@@ -260,7 +261,7 @@
         </a>
         <div class="search-container">
             <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" id="city-search" placeholder="81 il ara (Örn: Kayseri)..." autocomplete="off">
+            <input type="text" id="city-search" placeholder="81 il ara..." autocomplete="off">
             <div id="suggestions-list"></div>
         </div>
     </header>
@@ -270,7 +271,7 @@
             <div class="city-header">
                 <div class="city-title">
                     <h1 id="selected-city">İstanbul</h1>
-                    <p id="sub-region">Türkiye</p>
+                    <p>Canlı Open-Meteo Verisi</p>
                 </div>
                 <div class="current-temp-box">
                     <div class="current-temp" id="city-temp">--°C</div>
@@ -326,7 +327,6 @@
             document.body.appendChild(sf);
         }
 
-        // 81 İl Tam Veritabanı
         const cities = {
             "Adana": {lat: 37.0, lon: 35.3213}, "Adıyaman": {lat: 37.7648, lon: 38.2786}, "Afyonkarahisar": {lat: 38.7507, lon: 30.5567},
             "Ağrı": {lat: 39.7191, lon: 43.0503}, "Amasya": {lat: 40.6499, lon: 35.8353}, "Ankara": {lat: 39.9334, lon: 32.8597},
@@ -357,6 +357,7 @@
             "Kilis": {lat: 36.7184, lon: 37.1212}, "Osmaniye": {lat: 37.0742, lon: 36.2478}, "Düzce": {lat: 40.8438, lon: 31.1565}
         };
 
+        // Detaylı WMO Hava Durumu ve Kar Yağışı İkonları
         function getWeatherDescription(code) {
             const map = {
                 0: {text: "Açık / Güneşli", icon: "fa-sun", color: "#fbbf24"},
@@ -437,31 +438,22 @@
 
         const input = document.getElementById('city-search');
         const list = document.getElementById('suggestions-list');
-
         input.addEventListener('input', (e) => {
             const q = e.target.value.trim().toLocaleLowerCase('tr');
             list.innerHTML = '';
             if (!q) { list.style.display = 'none'; return; }
-
             const matches = Object.keys(cities).filter(c => c.toLocaleLowerCase('tr').includes(q));
-            if (matches.length > 0) {
+            if (matches.length) {
                 list.style.display = 'block';
-                matches.forEach(cityName => {
+                matches.forEach(c => {
                     const div = document.createElement('div');
-                    div.innerText = cityName;
-                    div.onclick = () => {
-                        input.value = cityName;
-                        list.style.display = 'none';
-                        fetchWeather(cityName);
-                    };
+                    div.innerText = c;
+                    div.onclick = () => { input.value = c; list.style.display = 'none'; fetchWeather(c); };
                     list.appendChild(div);
                 });
-            } else {
-                list.style.display = 'none';
-            }
+            } else { list.style.display = 'none'; }
         });
 
-        // Sayfa açıldığında İstanbul ile başla
         fetchWeather("İstanbul");
     </script>
 </body>
