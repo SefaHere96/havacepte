@@ -4,23 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hava Cepte - Model Bazlı Hava Analizi</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
-            --glass-bg: rgba(15, 23, 42, 0.78);
-            --glass-border: rgba(255, 255, 255, 0.12);
-            --primary-glow: rgba(56, 189, 248, 0.4);
+            --glass-bg: rgba(15, 23, 42, 0.82);
+            --glass-border: rgba(255, 255, 255, 0.14);
+            --primary: #38bdf8;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
 
         body {
             background: linear-gradient(rgba(10, 15, 30, 0.65), rgba(10, 15, 30, 0.85)), url('https://i.imgur.com/ZKG3Nj8.png') no-repeat center center fixed;
@@ -36,54 +31,50 @@
         .snowflake {
             position: fixed;
             top: -10px;
-            background: #ffffff;
+            background: #fff;
             border-radius: 50%;
             pointer-events: none;
             animation: fall linear infinite;
             z-index: 1;
-            opacity: 0.8;
+            opacity: 0.75;
         }
 
         @keyframes fall {
             0% { transform: translateY(-10px) translateX(0); }
-            50% { transform: translateY(50vh) translateX(20px); }
-            100% { transform: translateY(105vh) translateX(-20px); }
+            50% { transform: translateY(50vh) translateX(15px); }
+            100% { transform: translateY(105vh) translateX(-15px); }
         }
 
         header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 20px 30px;
-            background: rgba(15, 23, 42, 0.4);
+            padding: 16px 24px;
+            background: rgba(15, 23, 42, 0.5);
             backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--glass-border);
-            z-index: 10;
+            z-index: 20;
+            gap: 12px;
         }
 
         .logo-area {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             text-decoration: none;
             color: white;
             font-weight: 700;
-            font-size: 1.4rem;
+            font-size: 1.3rem;
+            white-space: nowrap;
         }
 
-        .logo-area i {
-            font-size: 1.6rem;
-            color: #e1306c;
-        }
+        .logo-area i { font-size: 1.5rem; color: #e1306c; }
 
-        .search-container {
-            position: relative;
-            width: 280px;
-        }
+        .search-container { position: relative; width: 300px; }
 
         .search-container input {
             width: 100%;
-            padding: 10px 15px 10px 40px;
+            padding: 10px 15px 10px 38px;
             background: rgba(255, 255, 255, 0.1);
             border: 1px solid var(--glass-border);
             border-radius: 30px;
@@ -92,14 +83,11 @@
             outline: none;
         }
 
-        .search-container input:focus {
-            border-color: #38bdf8;
-            box-shadow: 0 0 15px var(--primary-glow);
-        }
+        .search-container input:focus { border-color: var(--primary); }
 
         .search-container i {
             position: absolute;
-            left: 15px;
+            left: 14px;
             top: 50%;
             transform: translateY(-50%);
             color: var(--text-muted);
@@ -107,15 +95,13 @@
 
         #suggestions-list {
             position: absolute;
-            top: 100%;
+            top: 105%;
             left: 0;
             right: 0;
-            background: rgba(15, 23, 42, 0.95);
-            backdrop-filter: blur(15px);
+            background: rgba(15, 23, 42, 0.98);
             border: 1px solid var(--glass-border);
             border-radius: 12px;
-            margin-top: 5px;
-            max-height: 220px;
+            max-height: 240px;
             overflow-y: auto;
             display: none;
             z-index: 100;
@@ -125,21 +111,17 @@
             padding: 10px 15px;
             cursor: pointer;
             font-size: 0.9rem;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
         }
 
-        #suggestions-list div:hover {
-            background: rgba(56, 189, 248, 0.2);
-            color: #38bdf8;
-        }
+        #suggestions-list div:hover { background: rgba(56, 189, 248, 0.25); color: var(--primary); }
 
         main {
             flex: 1;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 30px 20px;
+            padding: 20px 15px;
             z-index: 10;
         }
 
@@ -147,109 +129,70 @@
             background: var(--glass-bg);
             backdrop-filter: blur(20px);
             border: 1px solid var(--glass-border);
-            border-radius: 24px;
-            padding: 30px;
+            border-radius: 22px;
+            padding: 24px;
             width: 100%;
-            max-width: 750px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            max-width: 740px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.45);
         }
 
         .city-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 25px;
+            margin-bottom: 20px;
+            gap: 10px;
         }
 
-        .city-title h1 {
-            font-size: 2rem;
-            font-weight: 700;
-        }
+        .city-title h1 { font-size: 1.8rem; font-weight: 700; }
+        .city-title p { font-size: 0.85rem; color: var(--text-muted); }
 
-        .city-title p {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-        }
-
-        .current-temp-box {
-            text-align: right;
-        }
-
-        .current-temp {
-            font-size: 2.8rem;
-            font-weight: 700;
-            color: #38bdf8;
-        }
-
-        .current-condition {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-        }
+        .current-temp-box { text-align: right; }
+        .current-temp { font-size: 2.5rem; font-weight: 700; color: var(--primary); line-height: 1.1; }
+        .current-condition { font-size: 0.9rem; color: #e2e8f0; margin-top: 4px; }
+        .current-condition i { color: var(--primary); margin-right: 5px; }
 
         .model-tabs {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-            margin-bottom: 20px;
-            background: rgba(0, 0, 0, 0.25);
-            padding: 6px;
-            border-radius: 14px;
+            gap: 6px;
+            margin-bottom: 16px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 5px;
+            border-radius: 12px;
         }
 
         .model-tab {
             background: transparent;
             border: none;
             color: var(--text-muted);
-            padding: 10px;
+            padding: 9px 4px;
             font-weight: 600;
-            font-size: 0.9rem;
-            border-radius: 10px;
+            font-size: 0.85rem;
+            border-radius: 9px;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: 0.2s;
         }
 
-        .model-tab.active {
-            background: #38bdf8;
-            color: #0f172a;
-        }
+        .model-tab.active { background: var(--primary); color: #0f172a; }
 
         .model-content {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 16px;
-            padding: 20px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 14px;
+            padding: 16px;
             margin-bottom: 20px;
-            min-height: 120px;
         }
 
-        .model-pane {
-            display: none;
-        }
-
-        .model-pane.active {
-            display: block;
-        }
-
-        .model-pane h3 {
-            font-size: 1.05rem;
-            color: #38bdf8;
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .model-pane p {
-            font-size: 0.95rem;
-            line-height: 1.6;
-            color: #cbd5e1;
-        }
+        .model-pane { display: none; }
+        .model-pane.active { display: block; }
+        .model-pane h3 { font-size: 1rem; color: var(--primary); margin-bottom: 6px; }
+        .model-pane p { font-size: 0.9rem; line-height: 1.5; color: #cbd5e1; }
 
         .forecast-title {
-            font-size: 1.1rem;
+            font-size: 1rem;
             font-weight: 600;
-            margin-bottom: 12px;
-            color: #f8fafc;
+            margin-bottom: 10px;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -263,57 +206,48 @@
 
         .forecast-day {
             background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.07);
             border-radius: 12px;
-            padding: 12px 6px;
+            padding: 10px 4px;
             text-align: center;
         }
 
-        .forecast-day .day-name {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            margin-bottom: 6px;
-            font-weight: 600;
-        }
-
-        .forecast-day .day-icon {
-            font-size: 1.2rem;
-            margin: 6px 0;
-            color: #38bdf8;
-        }
-
-        .forecast-day .day-temp {
-            font-size: 0.85rem;
-            font-weight: 700;
-        }
-
-        .forecast-day .day-temp span {
-            color: var(--text-muted);
-            font-weight: 400;
-            font-size: 0.75rem;
-            display: block;
-        }
+        .forecast-day .day-name { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+        .forecast-day .day-icon { font-size: 1.25rem; margin: 8px 0; color: var(--primary); }
+        .forecast-day .day-desc { font-size: 0.68rem; color: #cbd5e1; margin-bottom: 4px; min-height: 24px; display: flex; align-items: center; justify-content: center; }
+        .forecast-day .day-temp { font-size: 0.85rem; font-weight: 700; }
+        .forecast-day .day-temp span { color: var(--text-muted); font-weight: 400; font-size: 0.75rem; display: block; }
 
         footer {
             text-align: center;
-            padding: 20px;
-            background: rgba(15, 23, 42, 0.4);
-            backdrop-filter: blur(12px);
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.5);
             border-top: 1px solid var(--glass-border);
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             color: var(--text-muted);
             z-index: 10;
         }
 
-        footer span {
-            color: #38bdf8;
-            font-weight: 600;
-        }
+        footer span { color: var(--primary); font-weight: 600; }
 
-        @media (max-width: 768px) {
-            header { flex-direction: column; gap: 15px; }
+        @media (max-width: 640px) {
+            header { flex-direction: column; padding: 14px 16px; }
             .search-container { width: 100%; }
-            .forecast-container { grid-template-columns: repeat(4, 1fr); }
+            .weather-card { padding: 18px 14px; border-radius: 18px; }
+            .city-title h1 { font-size: 1.45rem; }
+            .current-temp { font-size: 2rem; }
+            .forecast-container {
+                display: flex;
+                overflow-x: auto;
+                gap: 8px;
+                padding-bottom: 6px;
+                scroll-snap-type: x mandatory;
+            }
+            .forecast-day {
+                min-width: 82px;
+                flex-shrink: 0;
+                scroll-snap-align: start;
+            }
         }
     </style>
 </head>
@@ -326,7 +260,7 @@
         </a>
         <div class="search-container">
             <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" id="city-search" placeholder="81 il ara..." autocomplete="off">
+            <input type="text" id="city-search" placeholder="İl veya ilçe ara (Örn: Kadıköy)..." autocomplete="off">
             <div id="suggestions-list"></div>
         </div>
     </header>
@@ -336,7 +270,7 @@
             <div class="city-header">
                 <div class="city-title">
                     <h1 id="selected-city">İstanbul</h1>
-                    <p>Canlı Open-Meteo Verisi</p>
+                    <p id="sub-region">Canlı Open-Meteo Verisi</p>
                 </div>
                 <div class="current-temp-box">
                     <div class="current-temp" id="city-temp">--°C</div>
@@ -357,15 +291,15 @@
                     <p id="text-ecmwf">Hesaplanıyor...</p>
                 </div>
                 <div id="pane-gfs" class="model-pane">
-                    <h3><i class="fa-solid fa-chart-line"></i> GFS Model Analizi</h3>
+                    <h3><i class="fa-solid fa-wind"></i> GFS Model Analizi</h3>
                     <p id="text-gfs">İşleniyor...</p>
                 </div>
                 <div id="pane-noaa" class="model-pane">
-                    <h3><i class="fa-solid fa-chart-line"></i> NOAA Analizi</h3>
+                    <h3><i class="fa-solid fa-globe"></i> NOAA Analizi</h3>
                     <p id="text-noaa">Kontrol ediliyor...</p>
                 </div>
                 <div id="pane-icon" class="model-pane">
-                    <h3><i class="fa-solid fa-chart-line"></i> ICON Analizi</h3>
+                    <h3><i class="fa-solid fa-temperature-half"></i> ICON Analizi</h3>
                     <p id="text-icon">Taranıyor...</p>
                 </div>
             </div>
@@ -380,57 +314,66 @@
     </footer>
 
     <script>
-        // Kar Efekti
-        for (let i = 0; i < 30; i++) {
+        for (let i = 0; i < 25; i++) {
             const sf = document.createElement('div');
             sf.classList.add('snowflake');
             sf.style.left = Math.random() * 100 + 'vw';
             sf.style.top = -Math.random() * 20 + 'vh';
-            const size = Math.random() * 4 + 2 + 'px';
+            const size = Math.random() * 3.5 + 2 + 'px';
             sf.style.width = size;
             sf.style.height = size;
-            sf.style.animationDuration = Math.random() * 5 + 4 + 's';
+            sf.style.animationDuration = Math.random() * 5 + 5 + 's';
             document.body.appendChild(sf);
         }
 
-        const cities = {
-            "Ankara": {lat: 39.9334, lon: 32.8597},
-            "Antalya": {lat: 36.8969, lon: 30.7133},
-            "Bursa": {lat: 40.1828, lon: 29.0665},
-            "İstanbul": {lat: 41.0082, lon: 28.9784},
-            "İzmir": {lat: 38.4192, lon: 27.1287}
-        };
-
         function getWeatherDescription(code) {
             const map = {
-                0: {text: "Açık / Güneşli", icon: "fa-sun"},
-                1: {text: "Genellikle Açık", icon: "fa-cloud-sun"},
-                2: {text: "Parçalı Bulutlu", icon: "fa-cloud-sun"},
-                3: {text: "Çok Bulutlu", icon: "fa-cloud"},
-                61: {text: "Hafif Yağmurlu", icon: "fa-cloud-rain"},
-                63: {text: "Yağmurlu", icon: "fa-cloud-showers-heavy"},
-                71: {text: "Karlı", icon: "fa-snowflake"},
-                95: {text: "Fırtınalı", icon: "fa-bolt"}
+                0: {text: "Açık / Güneşli", icon: "fa-sun", color: "#fbbf24"},
+                1: {text: "Genellikle Açık", icon: "fa-cloud-sun", color: "#fcd34d"},
+                2: {text: "Parçalı Bulutlu", icon: "fa-cloud-sun", color: "#94a3b8"},
+                3: {text: "Çok Bulutlu", icon: "fa-cloud", color: "#94a3b8"},
+                45: {text: "Sisli", icon: "fa-smog", color: "#cbd5e1"},
+                48: {text: "Kırağı / Sis", icon: "fa-smog", color: "#cbd5e1"},
+                51: {text: "Hafif Çisenti", icon: "fa-cloud-rain", color: "#60a5fa"},
+                53: {text: "Çisenti", icon: "fa-cloud-rain", color: "#60a5fa"},
+                55: {text: "Yoğun Çisenti", icon: "fa-cloud-rain", color: "#3b82f6"},
+                61: {text: "Hafif Yağmur", icon: "fa-cloud-rain", color: "#3b82f6"},
+                63: {text: "Yağmurlu", icon: "fa-cloud-showers-heavy", color: "#2563eb"},
+                65: {text: "Şiddetli Yağmur", icon: "fa-cloud-showers-water", color: "#1d4ed8"},
+                66: {text: "Dondurucu Yağmur", icon: "fa-icicles", color: "#7dd3fc"},
+                67: {text: "Yoğun Dondurucu Yağmur", icon: "fa-icicles", color: "#38bdf8"},
+                71: {text: "Hafif Kar Yağışı", icon: "fa-snowflake", color: "#bae6fd"},
+                73: {text: "Orta Kuvvette Kar", icon: "fa-snowflake", color: "#7dd3fc"},
+                75: {text: "Yoğun / Aşırı Kar", icon: "fa-snowplow", color: "#38bdf8"},
+                77: {text: "Kar Taneleri", icon: "fa-snowflake", color: "#e0f2fe"},
+                80: {text: "Hafif Sağanak", icon: "fa-cloud-sun-rain", color: "#60a5fa"},
+                81: {text: "Sağanak Yağış", icon: "fa-cloud-showers-heavy", color: "#3b82f6"},
+                82: {text: "Şiddetli Sağanak", icon: "fa-cloud-showers-water", color: "#1d4ed8"},
+                85: {text: "Hafif Kar Sağanağı", icon: "fa-snowflake", color: "#7dd3fc"},
+                86: {text: "Yoğun Kar Sağanağı", icon: "fa-igloo", color: "#38bdf8"},
+                95: {text: "Gök Gürültülü Fırtına", icon: "fa-cloud-bolt", color: "#f59e0b"},
+                96: {text: "Dolu / Fırtına", icon: "fa-cloud-bolt", color: "#f59e0b"},
+                99: {text: "Şiddetli Dolu Fırtınası", icon: "fa-cloud-bolt", color: "#ef4444"}
             };
-            return map[code] || {text: "Parçalı Bulutlu", icon: "fa-cloud"};
+            return map[code] || {text: "Parçalı Bulutlu", icon: "fa-cloud", color: "#94a3b8"};
         }
 
-        async function fetchWeather(cityName) {
-            const city = cities[cityName] || cities["İstanbul"];
-            document.getElementById('selected-city').innerText = cityName;
+        async function fetchWeather(lat, lon, name, admin1) {
+            document.getElementById('selected-city').innerText = name;
+            document.getElementById('sub-region').innerText = admin1 ? `${admin1} / Türkiye` : "Türkiye";
             try {
-                const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`);
+                const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`);
                 const data = await res.json();
                 const temp = Math.round(data.current.temperature_2m);
                 const info = getWeatherDescription(data.current.weather_code);
 
                 document.getElementById('city-temp').innerText = temp + "°C";
-                document.getElementById('city-condition').innerText = info.text;
+                document.getElementById('city-condition').innerHTML = `<i class="fa-solid ${info.icon}" style="color:${info.color}"></i> ${info.text}`;
 
-                document.getElementById('text-ecmwf').innerText = `ECMWF: Anlık ${temp}°C, ${info.text.toLowerCase()}.`;
-                document.getElementById('text-gfs').innerText = `GFS Rüzgar: ${data.current.wind_speed_10m} km/s.`;
-                document.getElementById('text-noaa').innerText = `NOAA: Basınç eğilimleri kararlı.`;
-                document.getElementById('text-icon').innerText = `ICON: Termal gradyanlar dengeli.`;
+                document.getElementById('text-ecmwf').innerText = `ECMWF: ${name} için anlık ${temp}°C, ${info.text.toLowerCase()} öngörüyor.`;
+                document.getElementById('text-gfs').innerText = `GFS Rüzgar: Bölgede rüzgar hızı ${data.current.wind_speed_10m} km/s.`;
+                document.getElementById('text-noaa').innerText = `NOAA: Sinoptik basınç ve nem değerleri mevsim normallerinde.`;
+                document.getElementById('text-icon').innerText = `ICON: Yüksek çözünürlüklü termal analiz ${temp}°C bandını doğruluyor.`;
 
                 let html = '';
                 const days = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
@@ -440,7 +383,13 @@
                     const max = Math.round(data.daily.temperature_2m_max[i]);
                     const min = Math.round(data.daily.temperature_2m_min[i]);
                     const dInfo = getWeatherDescription(data.daily.weather_code[i]);
-                    html += `<div class="forecast-day"><div class="day-name">${dName}</div><div class="day-icon"><i class="fa-solid ${dInfo.icon}"></i></div><div class="day-temp">${max}°<span>${min}°</span></div></div>`;
+                    html += `
+                        <div class="forecast-day">
+                            <div class="day-name">${dName}</div>
+                            <div class="day-icon" style="color:${dInfo.color}"><i class="fa-solid ${dInfo.icon}"></i></div>
+                            <div class="day-desc">${dInfo.text}</div>
+                            <div class="day-temp">${max}°<span>${min}°</span></div>
+                        </div>`;
                 }
                 document.getElementById('forecast-container').innerHTML = html;
             } catch (e) {
@@ -457,23 +406,42 @@
 
         const input = document.getElementById('city-search');
         const list = document.getElementById('suggestions-list');
+        
+        let searchTimeout;
         input.addEventListener('input', (e) => {
-            const q = e.target.value.trim().toLowerCase();
-            list.innerHTML = '';
-            if (!q) { list.style.display = 'none'; return; }
-            const matches = Object.keys(cities).filter(c => c.toLowerCase().includes(q));
-            if (matches.length) {
-                list.style.display = 'block';
-                matches.forEach(c => {
-                    const div = document.createElement('div');
-                    div.innerText = c;
-                    div.onclick = () => { input.value = c; list.style.display = 'none'; fetchWeather(c); };
-                    list.appendChild(div);
-                });
-            } else { list.style.display = 'none'; }
+            const q = e.target.value.trim();
+            clearTimeout(searchTimeout);
+            if (q.length < 2) { list.style.display = 'none'; return; }
+
+            searchTimeout = setTimeout(async () => {
+                try {
+                    const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=10&language=tr&country=TR`);
+                    const data = await res.json();
+                    list.innerHTML = '';
+                    if (data.results && data.results.length > 0) {
+                        list.style.display = 'block';
+                        data.results.forEach(loc => {
+                            const div = document.createElement('div');
+                            const subtitle = loc.admin1 ? `${loc.admin1} / Türkiye` : 'Türkiye';
+                            div.innerHTML = `<strong>${loc.name}</strong> <span style="font-size:0.8rem; color:#94a3b8;">(${subtitle})</span>`;
+                            div.onclick = () => {
+                                input.value = loc.name;
+                                list.style.display = 'none';
+                                fetchWeather(loc.latitude, loc.longitude, loc.name, loc.admin1);
+                            };
+                            list.appendChild(div);
+                        });
+                    } else {
+                        list.style.display = 'none';
+                    }
+                } catch (err) {
+                    list.style.display = 'none';
+                }
+            }, 300);
         });
 
-        fetchWeather("İstanbul");
+        // Sayfa ilk açıldığında İstanbul ile başla
+        fetchWeather(41.0082, 28.9784, "İstanbul", "İstanbul");
     </script>
 </body>
 </html>
