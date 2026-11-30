@@ -703,7 +703,7 @@
             </div>
             <div class="search-container">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" id="city-search" placeholder="81 il ara..." autocomplete="off">
+                <input type="text" id="city-search" placeholder="İl veya ilçe ara..." autocomplete="off">
                 <div id="suggestions-list"></div>
             </div>
             <button class="theme-toggle-btn" id="theme-toggle" title="Temayı Değiştir" onclick="toggleTheme()">
@@ -1279,19 +1279,18 @@
             syncAllCitiesMapMarkers();
         }
 
-        async function fetchWeather(cityName) {
+        async function fetchWeatherByCoords(displayName, lat, lon, zoomLevel) {
             const card = document.getElementById('weather-card');
             card.classList.remove('animate-change');
             void card.offsetWidth;
             card.classList.add('animate-change');
 
-            const city = cities[cityName] || cities["İstanbul"];
-            currentCityName = cities[cityName] ? cityName : "İstanbul";
+            currentCityName = displayName;
             document.getElementById('selected-city').innerText = currentCityName;
 
             try {
                 const res = await fetch(
-                    `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}` +
+                    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
                     `&current=temperature_2m,weather_code,wind_speed_10m` +
                     `&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,snowfall_sum,rain_sum,precipitation_sum` +
                     `&timezone=auto`
@@ -1300,7 +1299,34 @@
                 renderCityDetailsForSelectedDay();
 
                 if (mapInstance) {
-                    mapInstance.setView([city.lat, city.lon], mapInstance.getZoom(), { animate: false });
+                    const targetZoom = typeof zoomLevel === "number" ? zoomLevel : mapInstance.getZoom();
+                    mapInstance.setView([lat, lon], targetZoom, { animate: false });
+                }
+            } catch (e) {
+                document.getElementById('city-condition').innerText = "Veri alınamadı!";
+            }
+        }
+
+        async function fetchWeather(cityName) {
+            const matchedKey = Object.keys(cities).find(
+                c => c.toLocaleLowerCase('tr') === String(cityName).toLocaleLowerCase('tr')
+            );
+            if (matchedKey) {
+                await fetchWeatherByCoords(matchedKey, cities[matchedKey].lat, cities[matchedKey].lon);
+                return;
+            }
+
+            try {
+                const geoRes = await fetch(
+                    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=1&language=tr&countryCode=TR`
+                );
+                const geoData = await geoRes.json();
+                if (geoData.results && geoData.results.length > 0) {
+                    const place = geoData.results[0];
+                    const label = place.admin1 ? `${place.name} / ${place.admin1}` : place.name;
+                    await fetchWeatherByCoords(label, place.latitude, place.longitude, Math.max(mapInstance ? mapInstance.getZoom() : 7, 7));
+                } else {
+                    await fetchWeatherByCoords("İstanbul", cities["İstanbul"].lat, cities["İstanbul"].lon);
                 }
             } catch (e) {
                 document.getElementById('city-condition').innerText = "Veri alınamadı!";
@@ -1316,22 +1342,71 @@
 
         const input = document.getElementById('city-search');
         const list = document.getElementById('suggestions-list');
+        let searchTimer = null;
+
         input.addEventListener('input', (e) => {
-            const q = e.target.value.trim().toLocaleLowerCase('tr');
+            const q = e.target.value.trim();
+            clearTimeout(searchTimer);
             list.innerHTML = '';
-            if (!q) { list.style.display = 'none'; return; }
-            const matches = Object.keys(cities).filter(c => c.toLocaleLowerCase('tr').includes(q));
-            if (matches.length) {
-                const frag = document.createDocumentFragment();
-                matches.forEach(c => {
-                    const div = document.createElement('div');
-                    div.innerText = c;
-                    div.onclick = () => { input.value = c; list.style.display = 'none'; fetchWeather(c); };
-                    frag.appendChild(div);
-                });
+
+            if (!q) {
+                list.style.display = 'none';
+                return;
+            }
+
+            const qLower = q.toLocaleLowerCase('tr');
+            const cityMatches = Object.keys(cities).filter(c => c.toLocaleLowerCase('tr').includes(qLower));
+            const frag = document.createDocumentFragment();
+
+            cityMatches.forEach(c => {
+                const div = document.createElement('div');
+                div.innerHTML = `<b>${c}</b> <span style="opacity:0.7; font-size:0.8em;">(İl)</span>`;
+                div.onclick = () => {
+                    input.value = c;
+                    list.style.display = 'none';
+                    fetchWeather(c);
+                };
+                frag.appendChild(div);
+            });
+
+            if (cityMatches.length > 0) {
                 list.appendChild(frag);
                 list.style.display = 'block';
-            } else { list.style.display = 'none'; }
+            }
+
+            if (q.length >= 2) {
+                searchTimer = setTimeout(async () => {
+                    try {
+                        const res = await fetch(
+                            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=7&language=tr&countryCode=TR`
+                        );
+                        const data = await res.json();
+                        if (!data.results || data.results.length === 0) {
+                            if (cityMatches.length === 0) list.style.display = 'none';
+                            return;
+                        }
+
+                        const geoFrag = document.createDocumentFragment();
+                        data.results.forEach(place => {
+                            const sub = place.admin1 ? `${place.admin1}${place.admin2 ? ' / ' + place.admin2 : ''}` : 'Türkiye';
+                            const label = place.admin1 ? `${place.name} / ${place.admin1}` : place.name;
+                            const div = document.createElement('div');
+                            div.innerHTML = `<b>${place.name}</b> <span style="opacity:0.72; font-size:0.8em;">(${sub})</span>`;
+                            div.onclick = () => {
+                                input.value = place.name;
+                                list.style.display = 'none';
+                                fetchWeatherByCoords(label, place.latitude, place.longitude, Math.max(mapInstance ? mapInstance.getZoom() : 7, 7));
+                            };
+                            geoFrag.appendChild(div);
+                        });
+
+                        list.appendChild(geoFrag);
+                        list.style.display = 'block';
+                    } catch (_) {}
+                }, 250);
+            } else if (cityMatches.length === 0) {
+                list.style.display = 'none';
+            }
         });
 
         document.addEventListener('click', (e) => {
